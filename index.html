@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talks Event Schedule</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+
+        header {
+            background-color: #fff;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .search-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .search-container label {
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .search-container input[type="text"] {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 200px;
+        }
+
+        #schedule-container {
+            display: grid;
+            gap: 20px;
+        }
+
+        .event-card {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .event-card.talk {
+            border-left: 5px solid #007bff;
+        }
+
+        .event-card.break {
+            border-left: 5px solid #ffc107;
+            background-color: #fff3cd;
+        }
+
+        .event-card.transition {
+            background-color: #e9ecef;
+            border-left: 5px solid #6c757d;
+            font-style: italic;
+            color: #6c757d;
+            text-align: center;
+            padding: 10px;
+        }
+
+        .event-card h2 {
+            margin-top: 0;
+            color: #007bff;
+        }
+
+        .event-card.break h2 {
+            color: #ffc107;
+        }
+
+        .event-card p {
+            margin-bottom: 5px;
+        }
+
+        .event-card .time {
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .event-card .speakers, .event-card .categories {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .event-card .categories span {
+            background-color: #e0f7fa;
+            color: #007bff;
+            padding: 3px 8px;
+            border-radius: 12px;
+            margin-right: 5px;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .event-card.hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Tech Talks Event Schedule</h1>
+        <div class="search-container">
+            <label for="category-search">Search by Category:</label>
+            <input type="text" id="category-search" placeholder="e.g., Web, Backend">
+        </div>
+    </header>
+    <main id="schedule-container">
+        <!-- Schedule will be rendered here by JavaScript -->
+    </main>
+    <script>
+        const eventData = [
+            {
+                type: 'talk',
+                title: 'Introduction to WebAssembly',
+                speakers: ['Alice Smith'],
+                categories: ['Web', 'Performance'],
+                duration: 60,
+                description: 'A deep dive into the fundamentals of WebAssembly and its applications in modern web development.'
+            },
+            {
+                type: 'transition',
+                duration: 10
+            },
+            {
+                type: 'talk',
+                title: 'CSS Grid Layouts for Responsive Design',
+                speakers: ['Bob Johnson'],
+                categories: ['CSS', 'Frontend', 'Design'],
+                duration: 60,
+                description: 'Mastering CSS Grid to create flexible and responsive layouts with ease.'
+            },
+            {
+                type: 'transition',
+                duration: 10
+            },
+            {
+                type: 'talk',
+                title: 'Understanding Node.js Event Loop',
+                speakers: ['Charlie Brown', 'Dana White'],
+                categories: ['Node.js', 'Backend'],
+                duration: 60,
+                description: 'Demystifying the Node.js event loop and its impact on application performance.'
+            },
+            {
+                type: 'transition',
+                duration: 10
+            },
+            {
+                type: 'break',
+                title: 'Lunch Break',
+                duration: 60
+            },
+            {
+                type: 'transition',
+                duration: 10
+            },
+            {
+                type: 'talk',
+                title: 'State Management with React Hooks',
+                speakers: ['Eve Davis'],
+                categories: ['React', 'Frontend'],
+                duration: 60,
+                description: 'Exploring advanced state management patterns using React Hooks for complex applications.'
+            },
+            {
+                type: 'transition',
+                duration: 10
+            },
+            {
+                type: 'talk',
+                title: 'Microservices Architecture Patterns',
+                speakers: ['Frank Green'],
+                categories: ['Architecture', 'Backend', 'DevOps'],
+                duration: 60,
+                description: 'A practical guide to designing and implementing microservices for scalable systems.'
+            },
+            {
+                type: 'transition',
+                duration: 10
+            },
+            {
+                type: 'talk',
+                title: 'Introduction to GraphQL',
+                speakers: ['Grace Ho'],
+                categories: ['API', 'Backend'],
+                duration: 60,
+                description: 'Learn the basics of GraphQL and how it compares to traditional REST APIs.'
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const scheduleContainer = document.getElementById('schedule-container');
+            const categorySearchInput = document.getElementById('category-search');
+
+            // Using a fixed date for consistent time calculations, only time part is relevant
+            const eventStartTime = new Date('2026-04-17T10:00:00');
+
+            function formatTime(date) {
+                return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+
+            function renderSchedule(filter = '') {
+                scheduleContainer.innerHTML = ''; // Clear previous schedule
+                let currentTime = new Date(eventStartTime);
+
+                eventData.forEach(event => {
+                    const card = document.createElement('div');
+                    card.classList.add('event-card', event.type);
+
+                    const startTime = new Date(currentTime);
+                    const endTime = new Date(currentTime.getTime() + event.duration * 60 * 1000);
+
+                    if (event.type === 'talk') {
+                        const categoriesMatch = event.categories.some(cat => cat.toLowerCase().includes(filter.toLowerCase()));
+                        if (filter && !categoriesMatch) {
+                            card.classList.add('hidden');
+                        }
+
+                        card.innerHTML = `
+                            <span class="time">${formatTime(startTime)} - ${formatTime(endTime)}</span>
+                            <h2>${event.title}</h2>
+                            <p class="speakers"><strong>Speakers:</strong> ${event.speakers.join(', ')}</p>
+                            <p class="categories">
+                                <strong>Categories:</strong>
+                                ${event.categories.map(cat => `<span>${cat}</span>`).join('')}
+                            </p>
+                            <p class="description">${event.description}</p>
+                        `;
+                    } else if (event.type === 'break') {
+                        card.innerHTML = `
+                            <span class="time">${formatTime(startTime)} - ${formatTime(endTime)}</span>
+                            <h2>${event.title}</h2>
+                        `;
+                    } else if (event.type === 'transition') {
+                        card.innerHTML = `
+                            <p class="time">${formatTime(startTime)} - ${formatTime(endTime)}</p>
+                            <p>Transition (${event.duration} min)</p>
+                        `;
+                    }
+
+                    scheduleContainer.appendChild(card);
+                    currentTime = endTime; // Update current time for the next event
+                });
+            }
+
+            // Initial render
+            renderSchedule();
+
+            // Search functionality
+            categorySearchInput.addEventListener('input', (e) => {
+                renderSchedule(e.target.value.trim());
+            });
+        });
+    </script>
+</body>
+</html>
